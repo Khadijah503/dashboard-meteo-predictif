@@ -1,7 +1,7 @@
 // Service API pour la récupération des données météo
-// À adapter selon votre API backend réelle
+// Pour connecter votre vraie API, modifiez l'URL ci-dessous ou utilisez VITE_API_URL dans vos variables d'environnement
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://votre-serveur-api:8000/api';
 
 interface WeatherData {
   city: string;

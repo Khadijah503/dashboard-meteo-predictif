@@ -4,13 +4,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Cloud, Thermometer, Droplets, Wind, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Cloud, Thermometer, Droplets, Wind, AlertTriangle, CheckCircle, Terminal, Database, Activity } from 'lucide-react';
 import { WeatherMetrics } from '@/components/WeatherMetrics';
 import { TemperatureChart } from '@/components/TemperatureChart';
 import { HourlyAverages } from '@/components/HourlyAverages';
 import { DailyAverages } from '@/components/DailyAverages';
 import { PredictionChart } from '@/components/PredictionChart';
 import { CitySelector } from '@/components/CitySelector';
+import { RealTimeLogs } from '@/components/RealTimeLogs';
+import { RawDataTable } from '@/components/RawDataTable';
+import { SystemMonitoring } from '@/components/SystemMonitoring';
 import { useWeatherData } from '@/hooks/useWeatherData';
 
 const Index = () => {
@@ -22,7 +25,8 @@ const Index = () => {
     lastUpdate, 
     isLoading, 
     error,
-    connectionStatus 
+    connectionStatus,
+    refetch
   } = useWeatherData();
 
   const [selectedCity, setSelectedCity] = useState<string>("all");
@@ -92,12 +96,18 @@ const Index = () => {
           </Alert>
         )}
 
+        {/* Monitoring système */}
+        <div className="mb-8">
+          <h2 className="text-xl font-semibold mb-4">Monitoring Système</h2>
+          <SystemMonitoring />
+        </div>
+
         {/* Métriques principales */}
         <WeatherMetrics data={filteredCurrentData} isLoading={isLoading} />
 
         {/* Onglets principaux */}
         <Tabs defaultValue="realtime" className="mt-8">
-          <TabsList className="grid w-full grid-cols-4 mb-6">
+          <TabsList className="grid w-full grid-cols-6 mb-6">
             <TabsTrigger value="realtime" className="flex items-center gap-2">
               <Cloud className="w-4 h-4" />
               Temps Réel
@@ -113,6 +123,14 @@ const Index = () => {
             <TabsTrigger value="predictions" className="flex items-center gap-2">
               <Wind className="w-4 h-4" />
               Prédictions
+            </TabsTrigger>
+            <TabsTrigger value="logs" className="flex items-center gap-2">
+              <Terminal className="w-4 h-4" />
+              Logs
+            </TabsTrigger>
+            <TabsTrigger value="rawdata" className="flex items-center gap-2">
+              <Database className="w-4 h-4" />
+              Données Brutes
             </TabsTrigger>
           </TabsList>
 
@@ -162,6 +180,14 @@ const Index = () => {
 
           <TabsContent value="predictions">
             <PredictionChart data={predictions} isLoading={isLoading} selectedCity={selectedCity} />
+          </TabsContent>
+
+          <TabsContent value="logs">
+            <RealTimeLogs />
+          </TabsContent>
+
+          <TabsContent value="rawdata">
+            <RawDataTable data={filteredCurrentData} onRefresh={refetch} />
           </TabsContent>
         </Tabs>
       </div>
