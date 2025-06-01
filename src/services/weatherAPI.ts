@@ -1,7 +1,7 @@
-// Service API pour la récupération des données météo
-// Pour connecter votre vraie API, modifiez l'URL ci-dessous ou utilisez VITE_API_URL dans vos variables d'environnement
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://votre-serveur-api:8000/api';
+// Service API pour la récupération des données météo depuis votre backend
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 interface WeatherData {
   city: string;
@@ -44,6 +44,8 @@ interface PredictionData {
 
 class WeatherAPI {
   private async request<T>(endpoint: string): Promise<T> {
+    console.log(`🔄 Appel API: ${API_BASE_URL}${endpoint}`);
+    
     try {
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: 'GET',
@@ -58,11 +60,13 @@ class WeatherAPI {
       }
 
       const data = await response.json();
+      console.log(`✅ Données reçues pour ${endpoint}:`, data.length || 'N/A', 'enregistrements');
       return data;
     } catch (error) {
       console.error(`❌ Erreur API ${endpoint}:`, error);
       
-      // Si l'API n'est pas disponible, retourner des données simulées
+      // Fallback vers des données simulées si l'API n'est pas disponible
+      console.log(`🔄 Utilisation des données simulées pour ${endpoint}`);
       return this.generateMockData<T>(endpoint);
     }
   }
@@ -72,15 +76,15 @@ class WeatherAPI {
     
     if (endpoint.includes('/weather/current')) {
       // Données météo actuelles simulées
-      const cities = ['Paris', 'Lyon', 'Marseille', 'Toulouse', 'Nice'];
+      const cities = ['Dakar', 'Saint-Louis', 'Tambacounda', 'Ziguinchor', 'Matam', 'Kaolack'];
       return cities.map(city => ({
         city,
-        temp_celsius: 15 + Math.random() * 20, // 15-35°C
-        humidity_pct: 40 + Math.random() * 40, // 40-80%
-        wind_speed_ms: Math.random() * 15, // 0-15 m/s
-        pressure: 1000 + Math.random() * 50, // 1000-1050 hPa
-        datetime: new Date(now.getTime() - Math.random() * 3600000).toISOString(), // Dernière heure
-        weather_description: ['Ensoleillé', 'Nuageux', 'Partiellement nuageux', 'Pluvieux'][Math.floor(Math.random() * 4)]
+        temp_celsius: 22 + Math.random() * 15, // 22-37°C (climat Sénégal)
+        humidity_pct: 50 + Math.random() * 30, // 50-80%
+        wind_speed_ms: Math.random() * 8, // 0-8 m/s
+        pressure: 1010 + Math.random() * 20, // 1010-1030 hPa
+        datetime: new Date(now.getTime() - Math.random() * 3600000).toISOString(),
+        weather_description: ['Ensoleillé', 'Partiellement nuageux', 'Nuageux', 'Venteux'][Math.floor(Math.random() * 4)]
       })) as T;
     }
 
@@ -90,14 +94,14 @@ class WeatherAPI {
       for (let i = 0; i < 24; i++) {
         const hourStart = new Date(now.getTime() - i * 3600000);
         data.push({
-          city: 'Paris',
+          city: 'Dakar',
           hour_start: hourStart.toISOString(),
-          avg_temp: 18 + Math.random() * 10,
-          avg_humidity: 50 + Math.random() * 30,
-          avg_wind_speed: Math.random() * 10,
+          avg_temp: 25 + Math.random() * 8,
+          avg_humidity: 60 + Math.random() * 20,
+          avg_wind_speed: Math.random() * 6,
           measurements_count: Math.floor(Math.random() * 10) + 1,
-          min_temp: 15 + Math.random() * 5,
-          max_temp: 20 + Math.random() * 10
+          min_temp: 22 + Math.random() * 3,
+          max_temp: 28 + Math.random() * 8
         });
       }
       return data as T;
@@ -109,14 +113,14 @@ class WeatherAPI {
       for (let i = 0; i < 30; i++) {
         const dayStart = new Date(now.getTime() - i * 86400000);
         data.push({
-          city: 'Paris',
+          city: 'Dakar',
           day_start: dayStart.toISOString(),
-          avg_temp: 18 + Math.random() * 10,
-          avg_humidity: 50 + Math.random() * 30,
-          avg_wind_speed: Math.random() * 10,
-          measurements_count: Math.floor(Math.random() * 100) + 20,
-          min_temp: 10 + Math.random() * 5,
-          max_temp: 25 + Math.random() * 10
+          avg_temp: 26 + Math.random() * 6,
+          avg_humidity: 65 + Math.random() * 15,
+          avg_wind_speed: Math.random() * 5,
+          measurements_count: Math.floor(Math.random() * 100) + 50,
+          min_temp: 20 + Math.random() * 4,
+          max_temp: 30 + Math.random() * 8
         });
       }
       return data as T;
@@ -129,7 +133,7 @@ class WeatherAPI {
         const futureTime = new Date(now.getTime() + i * 3600000);
         data.push({
           hour: i,
-          predicted_temp: 20 + Math.random() * 10,
+          predicted_temp: 26 + Math.random() * 6,
           confidence: 75 + Math.random() * 20,
           timestamp: futureTime.toISOString()
         });
@@ -154,6 +158,18 @@ class WeatherAPI {
 
   async getPredictions(): Promise<PredictionData[]> {
     return this.request<PredictionData[]>('/predictions');
+  }
+
+  async getSystemMetrics(): Promise<any> {
+    return this.request<any>('/system/metrics');
+  }
+
+  async getLogs(): Promise<any[]> {
+    return this.request<any[]>('/logs');
+  }
+
+  async getCities(): Promise<string[]> {
+    return this.request<string[]>('/cities');
   }
 
   async healthCheck(): Promise<boolean> {
