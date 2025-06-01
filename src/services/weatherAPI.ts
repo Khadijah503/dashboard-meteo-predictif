@@ -1,8 +1,7 @@
-
 // Service API pour la récupération des données météo
 // À adapter selon votre API backend réelle
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 interface WeatherData {
   city: string;
