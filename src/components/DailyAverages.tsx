@@ -17,9 +17,10 @@ interface DailyData {
 interface DailyAveragesProps {
   data: DailyData[] | null;
   isLoading: boolean;
+  selectedCity: string;
 }
 
-export const DailyAverages = ({ data, isLoading }: DailyAveragesProps) => {
+export const DailyAverages = ({ data, isLoading, selectedCity }: DailyAveragesProps) => {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -41,7 +42,9 @@ export const DailyAverages = ({ data, isLoading }: DailyAveragesProps) => {
     return (
       <Card>
         <CardContent className="flex items-center justify-center h-64">
-          <p className="text-gray-500">Aucune donnée quotidienne disponible</p>
+          <p className="text-gray-500">
+            {selectedCity === "all" ? "Aucune donnée quotidienne disponible" : `Aucune donnée quotidienne pour ${selectedCity}`}
+          </p>
         </CardContent>
       </Card>
     );
@@ -70,7 +73,9 @@ export const DailyAverages = ({ data, isLoading }: DailyAveragesProps) => {
       <Card>
         <CardHeader>
           <CardTitle>Tendances Quotidiennes</CardTitle>
-          <p className="text-sm text-gray-600">Évolution sur les 30 derniers jours</p>
+          <p className="text-sm text-gray-600">
+            {selectedCity === "all" ? "Toutes les villes - 30 derniers jours" : `${selectedCity} - 30 derniers jours`}
+          </p>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={400}>

@@ -10,6 +10,7 @@ import { TemperatureChart } from '@/components/TemperatureChart';
 import { HourlyAverages } from '@/components/HourlyAverages';
 import { DailyAverages } from '@/components/DailyAverages';
 import { PredictionChart } from '@/components/PredictionChart';
+import { CitySelector } from '@/components/CitySelector';
 import { useWeatherData } from '@/hooks/useWeatherData';
 
 const Index = () => {
@@ -23,6 +24,18 @@ const Index = () => {
     error,
     connectionStatus 
   } = useWeatherData();
+
+  const [selectedCity, setSelectedCity] = useState<string>("all");
+
+  // Filtrer les données selon la ville sélectionnée
+  const filterDataByCity = (data: any[] | null) => {
+    if (!data || selectedCity === "all") return data;
+    return data.filter(item => item.city === selectedCity);
+  };
+
+  const filteredCurrentData = filterDataByCity(currentData);
+  const filteredHourlyData = filterDataByCity(hourlyData);
+  const filteredDailyData = filterDataByCity(dailyData);
 
   const isDataStale = lastUpdate && (Date.now() - lastUpdate) > 15 * 60 * 1000; // 15 minutes
 
@@ -61,6 +74,13 @@ const Index = () => {
           </div>
         </div>
 
+        {/* Sélecteur de ville */}
+        <CitySelector 
+          data={currentData} 
+          selectedCity={selectedCity} 
+          onCityChange={setSelectedCity} 
+        />
+
         {/* Alertes */}
         {(error || isDataStale) && (
           <Alert className="mb-6 border-orange-200 bg-orange-50">
@@ -73,7 +93,7 @@ const Index = () => {
         )}
 
         {/* Métriques principales */}
-        <WeatherMetrics data={currentData} isLoading={isLoading} />
+        <WeatherMetrics data={filteredCurrentData} isLoading={isLoading} />
 
         {/* Onglets principaux */}
         <Tabs defaultValue="realtime" className="mt-8">
@@ -98,16 +118,18 @@ const Index = () => {
 
           <TabsContent value="realtime">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <TemperatureChart data={currentData} />
+              <TemperatureChart data={filteredCurrentData} />
               <Card>
                 <CardHeader>
                   <CardTitle>Conditions Actuelles</CardTitle>
-                  <CardDescription>Détails météorologiques en temps réel</CardDescription>
+                  <CardDescription>
+                    {selectedCity === "all" ? "Toutes les villes" : `Ville: ${selectedCity}`}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {currentData && currentData.length > 0 ? (
+                  {filteredCurrentData && filteredCurrentData.length > 0 ? (
                     <div className="space-y-4">
-                      {currentData.slice(0, 5).map((reading, idx) => (
+                      {filteredCurrentData.slice(0, 5).map((reading, idx) => (
                         <div key={idx} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
                           <div>
                             <p className="font-medium">{reading.city}</p>
@@ -121,7 +143,9 @@ const Index = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-gray-500 text-center py-8">Aucune donnée disponible</p>
+                    <p className="text-gray-500 text-center py-8">
+                      {selectedCity === "all" ? "Aucune donnée disponible" : `Aucune donnée pour ${selectedCity}`}
+                    </p>
                   )}
                 </CardContent>
               </Card>
@@ -129,15 +153,15 @@ const Index = () => {
           </TabsContent>
 
           <TabsContent value="hourly">
-            <HourlyAverages data={hourlyData} isLoading={isLoading} />
+            <HourlyAverages data={filteredHourlyData} isLoading={isLoading} selectedCity={selectedCity} />
           </TabsContent>
 
           <TabsContent value="daily">
-            <DailyAverages data={dailyData} isLoading={isLoading} />
+            <DailyAverages data={filteredDailyData} isLoading={isLoading} selectedCity={selectedCity} />
           </TabsContent>
 
           <TabsContent value="predictions">
-            <PredictionChart data={predictions} isLoading={isLoading} />
+            <PredictionChart data={predictions} isLoading={isLoading} selectedCity={selectedCity} />
           </TabsContent>
         </Tabs>
       </div>

@@ -17,9 +17,10 @@ interface HourlyData {
 interface HourlyAveragesProps {
   data: HourlyData[] | null;
   isLoading: boolean;
+  selectedCity: string;
 }
 
-export const HourlyAverages = ({ data, isLoading }: HourlyAveragesProps) => {
+export const HourlyAverages = ({ data, isLoading, selectedCity }: HourlyAveragesProps) => {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -41,7 +42,9 @@ export const HourlyAverages = ({ data, isLoading }: HourlyAveragesProps) => {
     return (
       <Card>
         <CardContent className="flex items-center justify-center h-64">
-          <p className="text-gray-500">Aucune donnée horaire disponible</p>
+          <p className="text-gray-500">
+            {selectedCity === "all" ? "Aucune donnée horaire disponible" : `Aucune donnée horaire pour ${selectedCity}`}
+          </p>
         </CardContent>
       </Card>
     );
@@ -70,7 +73,9 @@ export const HourlyAverages = ({ data, isLoading }: HourlyAveragesProps) => {
       <Card>
         <CardHeader>
           <CardTitle>Températures Moyennes par Heure</CardTitle>
-          <p className="text-sm text-gray-600">Dernières 24 heures</p>
+          <p className="text-sm text-gray-600">
+            {selectedCity === "all" ? "Toutes les villes - Dernières 24 heures" : `${selectedCity} - Dernières 24 heures`}
+          </p>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={300}>

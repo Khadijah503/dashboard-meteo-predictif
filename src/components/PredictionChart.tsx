@@ -14,9 +14,10 @@ interface PredictionData {
 interface PredictionChartProps {
   data: PredictionData[] | null;
   isLoading: boolean;
+  selectedCity: string;
 }
 
-export const PredictionChart = ({ data, isLoading }: PredictionChartProps) => {
+export const PredictionChart = ({ data, isLoading, selectedCity }: PredictionChartProps) => {
   if (isLoading) {
     return (
       <Card>
@@ -87,7 +88,7 @@ export const PredictionChart = ({ data, isLoading }: PredictionChartProps) => {
             {getTrendIcon()}
           </CardTitle>
           <p className="text-sm text-gray-600">
-            {getTrendText()} • Modèle basé sur les données historiques
+            {selectedCity === "all" ? "Moyenne générale" : selectedCity} • {getTrendText()} • Modèle basé sur les données historiques
           </p>
         </CardHeader>
         <CardContent>
