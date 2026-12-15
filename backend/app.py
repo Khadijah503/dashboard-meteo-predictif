@@ -28,7 +28,7 @@ DB_CONFIG = {
     'port': os.getenv('DB_PORT', '5432'),
     'database': os.getenv('DB_NAME', 'weatherdb'),
     'user': os.getenv('DB_USER', 'admin'),
-    'password': os.getenv('DB_PASSWORD', 'admin123')
+    'password': os.getenv('DB_PASSWORD', '')
 }
 
 def get_db_connection():

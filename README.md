@@ -1,73 +1,43 @@
-# Welcome to your Lovable project
+# Dashboard météo prédictif
 
-## Project info
+Dashboard de suivi météo en temps réel, avec une prévision de la température sur les heures suivantes et une supervision du système qui collecte les données.
 
-**URL**: https://lovable.dev/projects/af5c486c-3438-433c-9de4-456905a60a4b
+## Fonctionnalités
 
-## How can I edit this code?
+- **Conditions actuelles** par ville : température, humidité, vent, pression, nébulosité.
+- **Moyennes horaires et journalières**, données brutes consultables.
+- **Prévision de la température** à partir de l'historique récent (régression linéaire).
+- **Monitoring du système** et journaux en temps réel de la collecte.
 
-There are several ways of editing your application.
+## Architecture
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/af5c486c-3438-433c-9de4-456905a60a4b) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+API météo ──► collecte ──► TimescaleDB (PostgreSQL) ──► API Flask ──► Dashboard React
 ```
 
-**Edit a file directly in GitHub**
+| Route de l'API | Rôle |
+|---|---|
+| `GET /api/weather/current` | dernières mesures par ville |
+| `GET /api/weather/hourly` · `/daily` | moyennes horaires et journalières |
+| `GET /api/predictions` | prévision de température |
+| `GET /api/system/metrics` · `/api/logs` | supervision du pipeline |
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Lancer en local
 
-**Use GitHub Codespaces**
+```bash
+# base TimescaleDB (PostgreSQL) déjà lancée, puis création des tables
+psql -f backend/setup_database.sql
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+# API Flask
+cd backend
+docker compose -f docker-compose.api.yml up -d   # ou : pip install -r requirements.txt && python app.py
 
-## What technologies are used for this project?
+# dashboard
+cd .. && npm install && npm run dev
+```
 
-This project is built with:
+Les identifiants de la base se donnent par variables d'environnement (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+**Stack** : Python, Flask, scikit-learn, PostgreSQL / TimescaleDB, Docker, React, TypeScript, Recharts.
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/af5c486c-3438-433c-9de4-456905a60a4b) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Projet réalisé par Khadidiatou Diome.
