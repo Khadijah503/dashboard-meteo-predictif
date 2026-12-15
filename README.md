@@ -2,6 +2,16 @@
 
 Dashboard de suivi météo en temps réel, avec une prévision de la température sur les heures suivantes et une supervision du système qui collecte les données.
 
+## Aperçu
+
+![Dashboard : supervision de la collecte et conditions actuelles par ville.](docs/captures/1-dashboard.jpg)
+*Dashboard : supervision de la collecte et conditions actuelles par ville.*
+
+![Évolution des températures et conditions actuelles (mode démonstration).](docs/captures/2-temps-reel.jpg)
+*Évolution des températures et conditions actuelles (mode démonstration).*
+
+Plus de détails sur le [portfolio](https://khadijah503.github.io/#/projet/meteo).
+
 ## Fonctionnalités
 
 - **Conditions actuelles** par ville : température, humidité, vent, pression, nébulosité.
